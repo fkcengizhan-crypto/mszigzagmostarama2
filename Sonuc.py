@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from html import escape
 from pathlib import Path
+from urllib.parse import quote
 
 import numpy as np
 import pandas as pd
@@ -46,6 +47,7 @@ from Strateji import (  # noqa: E402
 )
 
 OUTPUT_PATH = BASE_DIR / "Sonuclar.html"
+REPORTS_REL_DIR = TARAMALAR_DIR.name
 
 _EXTRA_CSS = """
 .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin:4px 0 8px}
@@ -74,6 +76,8 @@ _EXTRA_CSS = """
 .stat-table{width:100%;min-width:0}
 .stat-table td:first-child{color:var(--muted)}
 .stat-table td, .stat-table th{white-space:nowrap}
+.src-link{color:var(--blue);text-decoration:none}
+.src-link:hover,.src-link:focus-visible{text-decoration:underline}
 """
 
 # --- Rapor ayristirma --------------------------------------------------------
@@ -655,6 +659,14 @@ def _trade_tip(o: Outcome) -> str:
     )
 
 
+def _report_link(source: str) -> str:
+    href = f"{REPORTS_REL_DIR}/{quote(source, safe='')}.html"
+    return (
+        f'<a class="src-link" href="{escape(href)}" target="_blank" '
+        f'rel="noopener noreferrer">{escape(source)}</a>'
+    )
+
+
 def _open_rows(outcomes: list[Outcome]) -> str:
     rows = []
     for o in sorted(outcomes, key=lambda x: (x.record.bar, x.record.symbol), reverse=True):
@@ -672,7 +684,7 @@ def _open_rows(outcomes: list[Outcome]) -> str:
             f'<td class="num">{_fmt_price(o.last_close)}</td>'
             f'<td class="{_ret_class(ret)}">{_fmt_pct(ret)}</td>'
             f'<td class="num">{o.bars if o.bars is not None else "—"}</td>'
-            f'<td class="num" title="Kaynak rapor">{escape(r.source)}</td>'
+            f'<td class="num" title="Kaynak rapor">{_report_link(r.source)}</td>'
             "</tr>"
         )
     return "\n".join(rows)
@@ -697,7 +709,7 @@ def _closed_rows(outcomes: list[Outcome]) -> str:
             f'<td class="num">{_fmt_price(o.exit_price)}</td>'
             f'<td class="{_ret_class(ret)}">{_fmt_pct(ret)}</td>'
             f'<td class="num">{o.bars if o.bars is not None else "—"}</td>'
-            f'<td class="num" title="Kaynak rapor">{escape(r.source)}</td>'
+            f'<td class="num" title="Kaynak rapor">{_report_link(r.source)}</td>'
             "</tr>"
         )
     return "\n".join(rows)
