@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIST Tüm Paylar — Sinyal Sonuç Raporu</title>
+<script>
+(function(){
+  try{
+    var t = localStorage.getItem('zzmost-theme');
+    if(t === 'light'){ document.documentElement.setAttribute('data-theme','light'); }
+  }catch(e){}
+})();
+</script>
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#0a0f15; --bg-soft:#0d141c; --panel:#111a24; --panel-2:#16222f;
+  --border:#223042; --border-soft:#1a2736; --row-hover:#162332;
+  --text:#e8eef5; --muted:#8ea0b3; --faint:#5f7185;
+  --green:#3fb950; --green-bg:rgba(63,185,80,.13);
+  --red:#f85149; --red-bg:rgba(248,81,73,.13);
+  --blue:#58a6ff; --blue-bg:rgba(88,166,255,.12);
+  --amber:#d29922; --amber-bg:rgba(210,153,34,.14);
+  --shadow:0 12px 32px rgba(0,0,0,.35);
+}
+[data-theme="light"]{
+  color-scheme: light;
+  --bg:#f2f5f8; --bg-soft:#e9eef3; --panel:#ffffff; --panel-2:#f6f8fa;
+  --border:#d5dde6; --border-soft:#e6ecf2; --row-hover:#f2f6fa;
+  --text:#1c2430; --muted:#5a6978; --faint:#7c8b9a;
+  --green:#1a7f37; --green-bg:rgba(26,127,55,.12);
+  --red:#cf222e; --red-bg:rgba(207,34,46,.10);
+  --blue:#0969da; --blue-bg:rgba(9,105,218,.10);
+  --amber:#9a6700; --amber-bg:rgba(154,103,0,.12);
+  --shadow:0 12px 32px rgba(15,23,42,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  font-size:14px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  transition:background .2s ease,color .2s ease;
+}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 22px 48px}
+header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:24px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em;font-weight:650}
+.sub{color:var(--muted);margin:0;font-size:13.5px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 10px;border:1px solid var(--border);border-radius:999px;
+  background:var(--bg-soft);color:var(--muted);font-size:12px;white-space:nowrap;
+}
+.chip b{color:var(--text);font-weight:600}
+button.theme{
+  flex:0 0 auto;cursor:pointer;
+  background:var(--panel);color:var(--text);
+  border:1px solid var(--border);border-radius:10px;
+  padding:9px 14px;font-size:13px;font-weight:600;
+  display:inline-flex;align-items:center;gap:8px;
+  transition:border-color .15s ease,background .15s ease;
+}
+button.theme:hover{border-color:var(--blue);background:var(--panel-2)}
+button.theme .dot{width:10px;height:10px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 3px var(--amber-bg)}
+[data-theme="light"] button.theme .dot{background:var(--blue);box-shadow:0 0 0 3px var(--blue-bg)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:24px}
+.card{
+  background:var(--panel);border:1px solid var(--border);border-radius:14px;
+  padding:15px 16px;box-shadow:var(--shadow);
+}
+.card .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.card .v{font-size:27px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums;line-height:1.15}
+.card .n{color:var(--faint);font-size:12px;margin-top:4px}
+.card.green .v{color:var(--green)}
+.card.amber .v{color:var(--amber)}
+.card.blue .v{color:var(--blue)}
+section{margin-top:28px}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.sec-head h2{font-size:17px;margin:0;font-weight:650;letter-spacing:-.005em}
+.sec-head p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.search{
+  background:var(--panel);color:var(--text);
+  border:1px solid var(--border);border-radius:10px;
+  padding:8px 12px;font-size:13px;min-width:220px;outline:none;
+}
+.search:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-bg)}
+.search::placeholder{color:var(--faint)}
+.table-wrap{
+  background:var(--panel);border:1px solid var(--border);border-radius:14px;
+  box-shadow:var(--shadow);overflow:auto;
+}
+table{width:100%;border-collapse:collapse;min-width:860px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border-soft);white-space:nowrap}
+th{
+  color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;
+  font-weight:650;background:var(--panel-2);position:sticky;top:0;z-index:1;
+}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--row-hover)}
+td.sym{font-weight:700;letter-spacing:.01em}
+td.name{color:var(--muted);max-width:260px;overflow:hidden;text-overflow:ellipsis}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td.pos{color:var(--green);font-weight:650}
+td.neg{color:var(--red);font-weight:650}
+td.empty{text-align:center;color:var(--muted);padding:28px 12px;white-space:normal}
+.badge{
+  display:inline-block;padding:2px 9px;border-radius:999px;
+  font-size:11.5px;font-weight:650;border:1px solid transparent;line-height:1.6;
+}
+.badge.new{color:var(--green);background:var(--green-bg);border-color:var(--green)}
+.badge.cont{color:var(--blue);background:var(--blue-bg);border-color:var(--blue)}
+.badge.closed{color:var(--muted);background:var(--panel-2);border-color:var(--border)}
+.badge.open{color:var(--green);background:var(--green-bg);border-color:var(--green)}
+.badge.reason-most{color:var(--amber);background:var(--amber-bg);border-color:var(--amber)}
+.badge.reason-stop{color:var(--red);background:var(--red-bg);border-color:var(--red)}
+footer{
+  margin-top:34px;padding-top:16px;border-top:1px solid var(--border);
+  color:var(--faint);font-size:12px;display:flex;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;
+}
+code{
+  font-family:"Cascadia Mono",Consolas,"Courier New",monospace;
+  background:var(--bg-soft);border:1px solid var(--border-soft);
+  border-radius:5px;padding:1px 5px;font-size:11.5px;color:var(--muted);
+}
+@media (max-width:640px){
+  .wrap{padding:18px 14px 36px}
+  h1{font-size:20px}
+  .card .v{font-size:23px}
+}
+
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin:4px 0 8px}
+.chart{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.chart h3{font-size:12px;margin:0 0 10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:650}
+.chart svg{width:100%;height:auto;display:block}
+.chart .note{color:var(--faint);font-size:12px;margin-top:6px}
+.svg-text{fill:var(--text)}
+.svg-muted{fill:var(--muted)}
+.svg-faint{fill:var(--faint)}
+.svg-line{stroke:var(--border);stroke-width:1}
+.svg-zero{stroke:var(--faint);stroke-width:1;stroke-dasharray:4 4}
+.fill-green{fill:var(--green)}
+.fill-red{fill:var(--red)}
+.fill-blue{fill:var(--blue)}
+.fill-amber{fill:var(--amber)}
+.fill-muted{fill:var(--faint)}
+.stroke-green{stroke:var(--green);fill:none;stroke-width:2.2}
+.stroke-blue{stroke:var(--blue);fill:none;stroke-width:2.2}
+.stroke-red{stroke:var(--red);fill:none;stroke-width:2.2}
+.stroke-amber{stroke:var(--amber);fill:none;stroke-width:2.2}
+.stroke-muted{stroke:var(--faint);fill:none;stroke-width:2.2}
+.legend{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.stat-table{width:100%;min-width:0}
+.stat-table td:first-child{color:var(--muted)}
+.stat-table td, .stat-table th{white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <h1>BIST Tüm Paylar — Sinyal Sonuç Raporu</h1>
+    <p class="sub">Taramalarda yeni al sinyali veren işlemlerin güncel durumu · giriş/çıkış sinyal barı kapanışı · long-only · günlük ve saatlik</p>
+    <div class="meta"><span class="chip">Kaynak rapor <b>14</b></span><span class="chip">Sinyal <b>10</b></span><span class="chip">Günlük <b>8</b> · Saatlik <b>2</b></span><span class="chip">İlk sinyal <b>29.12.2026</b></span><span class="chip">Son veri <b>30.12.2026 12:30</b></span><span class="chip">Rapor <b>30.12.2026 13:27</b></span></div>
+  </div>
+  <button class="theme" id="themeToggle" type="button" aria-label="Tema değiştir">
+    <span class="dot" aria-hidden="true"></span><span class="lbl">Aydınlık Tema</span>
+  </button>
+</header>
+<div class="cards"><div class="card"><div class="k">Toplam Sinyal</div><div class="v">10</div><div class="n">Tüm tarama raporları, tekilleştirilmiş</div></div><div class="card blue"><div class="k">Açık Pozisyon</div><div class="v">10</div><div class="n">Hâlâ devam eden sinyaller</div></div><div class="card"><div class="k">Kapanan İşlem</div><div class="v">0</div><div class="n">MOST 0 · Stop 0</div></div><div class="card green"><div class="k">Kazanma Oranı</div><div class="v">—</div><div class="n">0 kazanan / 0 kaybeden</div></div><div class="card green"><div class="k">Ort. Getiri (Kapanan)</div><div class="v">—</div><div class="n">Medyan —</div></div><div class="card"><div class="k">Profit Factor</div><div class="v">—</div><div class="n">En iyi — · En kötü —</div></div></div>
+<section><div class="sec-head"><div><h2>Grafikler</h2><p>Sinyal durumu, kümülatif getiri, işlem bazlı getiri ve çıkış nedenleri</p></div></div><div class="charts"><div class="chart"><h3>Durum Dağılımı</h3><div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap"><svg viewBox="0 0 152 152" style="width:152px;flex:0 0 auto"><circle cx="76" cy="76" r="52" fill="none" stroke-width="18" style="stroke:var(--blue)" stroke-dasharray="326.73 0.00" stroke-dashoffset="-0.00" transform="rotate(-90 76 76)"/><text x="76" y="74" text-anchor="middle" class="svg-text" font-size="22" font-weight="700">10</text><text x="76" y="91" text-anchor="middle" class="svg-muted" font-size="10">sinyal</text></svg><div class="legend" style="flex-direction:column;align-items:flex-start;gap:6px"><span><i style="background:var(--blue)"></i>Açık <b>10</b> (100%)</span><span><i style="background:var(--green)"></i>Kazanan <b>0</b> (0%)</span><span><i style="background:var(--red)"></i>Kaybeden <b>0</b> (0%)</span><span><i style="background:var(--amber)"></i>Başabaş <b>0</b> (0%)</span></div></div></div><div class="chart"><h3>Kümülatif Getiri Eğrisi</h3><div class="note">Kapanan işlem yok — kümülatif getiri eğrisi boş.</div></div><div class="chart"><h3>İşlem Getirileri</h3><svg viewBox="0 0 560 260" style="max-height:280px"><line x1="50" y1="119.0" x2="544" y2="119.0" class="svg-zero"/><line x1="50" y1="22" x2="544" y2="22" class="svg-line"/><line x1="50" y1="216" x2="544" y2="216" class="svg-line"/><text x="44" y="26" text-anchor="end" class="svg-faint" font-size="9">+3%</text><text x="44" y="216" text-anchor="end" class="svg-faint" font-size="9">-3%</text><rect x="62.7" y="34.7" width="24.0" height="84.3" rx="2" class="fill-green"/><text x="74.7" y="30.7" text-anchor="middle" class="svg-text" font-size="9">+2.2%</text><text x="74.7" y="250" text-anchor="middle" class="svg-muted" font-size="9">BRYAT</text><rect x="112.1" y="107.6" width="24.0" height="11.4" rx="2" class="fill-green"/><text x="124.1" y="103.6" text-anchor="middle" class="svg-text" font-size="9">+0.3%</text><text x="124.1" y="250" text-anchor="middle" class="svg-muted" font-size="9">PGSUS</text><rect x="161.5" y="113.3" width="24.0" height="5.7" rx="2" class="fill-green"/><text x="173.5" y="109.3" text-anchor="middle" class="svg-text" font-size="9">+0.1%</text><text x="173.5" y="250" text-anchor="middle" class="svg-muted" font-size="9">AKENR</text><rect x="210.9" y="70.2" width="24.0" height="48.8" rx="2" class="fill-green"/><text x="222.9" y="66.2" text-anchor="middle" class="svg-text" font-size="9">+1.3%</text><text x="222.9" y="250" text-anchor="middle" class="svg-muted" font-size="9">ANELE</text><rect x="260.3" y="57.6" width="24.0" height="61.4" rx="2" class="fill-green"/><text x="272.3" y="53.6" text-anchor="middle" class="svg-text" font-size="9">+1.6%</text><text x="272.3" y="250" text-anchor="middle" class="svg-muted" font-size="9">DENGE</text><rect x="309.7" y="112.6" width="24.0" height="6.4" rx="2" class="fill-green"/><text x="321.7" y="108.6" text-anchor="middle" class="svg-text" font-size="9">+0.2%</text><text x="321.7" y="250" text-anchor="middle" class="svg-muted" font-size="9">ETILR</text><rect x="359.1" y="119.0" width="24.0" height="1.0" rx="2" class="fill-red"/><text x="371.1" y="130.0" text-anchor="middle" class="svg-text" font-size="9">-0.0%</text><text x="371.1" y="250" text-anchor="middle" class="svg-muted" font-size="9">INFO</text><rect x="408.5" y="116.1" width="24.0" height="2.9" rx="2" class="fill-green"/><text x="420.5" y="112.1" text-anchor="middle" class="svg-text" font-size="9">+0.1%</text><text x="420.5" y="250" text-anchor="middle" class="svg-muted" font-size="9">VERTU</text><rect x="457.9" y="97.4" width="24.0" height="21.6" rx="2" class="fill-green"/><text x="469.9" y="93.4" text-anchor="middle" class="svg-text" font-size="9">+0.6%</text><text x="469.9" y="250" text-anchor="middle" class="svg-muted" font-size="9">ALARK</text><rect x="507.3" y="75.1" width="24.0" height="43.9" rx="2" class="fill-green"/><text x="519.3" y="71.1" text-anchor="middle" class="svg-text" font-size="9">+1.1%</text><text x="519.3" y="250" text-anchor="middle" class="svg-muted" font-size="9">ECZYT</text></svg><div class="note">Kapanan işlemler çıkış getirisi, açık pozisyonlar anlık getiri · giriş sırasına göre</div></div><div class="chart"><h3>Çıkış Nedenleri</h3><svg viewBox="0 0 560 120"><text x="0" y="36" class="svg-muted" font-size="12">MOST Aşağı Kesişim</text><rect x="150" y="22" width="0.0" height="20" rx="4" class="fill-amber"/><text x="156.0" y="36" class="svg-text" font-size="12" font-weight="700">0</text><text x="0" y="78" class="svg-muted" font-size="12">Stop-Loss</text><rect x="150" y="64" width="0.0" height="20" rx="4" class="fill-red"/><text x="156.0" y="78" class="svg-text" font-size="12" font-weight="700">0</text><text x="0" y="30" class="svg-muted" font-size="12">Henüz kapanan işlem yok.</text></svg></div></div></section>
+<section><div class="sec-head"><div><h2>Ayrıntılı İstatistikler</h2><p>Zaman dilimi ve toplam kırılımı · kapanan işlemler üzerinden kazanma oranı ve profit factor</p></div></div><div class="table-wrap" style="padding:4px 8px"><table class="stat-table"><thead><tr><th>Metrik</th><th class="num">Günlük (1d)</th><th class="num">Saatlik (1h)</th><th class="num">Toplam</th></tr></thead><tbody><tr><td>Toplam sinyal</td><td class="num">8</td><td class="num">2</td><td class="num">10</td></tr><tr><td>Açık</td><td class="num">8</td><td class="num">2</td><td class="num">10</td></tr><tr><td>Kapanan</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td>Kazanan / Kaybeden</td><td class="num">0 / 0</td><td class="num">0 / 0</td><td class="num">0 / 0</td></tr><tr><td>Kazanma oranı</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr><tr><td>Ortalama getiri (kapanan)</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr><tr><td>Medyan getiri (kapanan)</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr><tr><td>En iyi / En kötü</td><td class="num">— / —</td><td class="num">— / —</td><td class="num">— / —</td></tr><tr><td>Profit factor</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr><tr><td>Ort. tutma (bar)</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr><tr><td>MOST aşağı kesişim</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td>Stop-Loss</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr></tbody></table></div></section>
+<section><div class="sec-head"><div><h2>Açık Pozisyonlar</h2><p>Hâlâ devam eden sinyaller · 10 işlem</p></div><input class="search" id="q" type="search" placeholder="Hisse ara (kod veya şirket)…" autocomplete="off"></div><div class="table-wrap"><table class="filterable"><thead><tr><th>Sembol</th><th>Şirket</th><th>Zaman Dilimi</th><th class="num">Sinyal Barı</th><th class="num">Giriş</th><th class="num">Stop-Loss</th><th class="num">Son Fiyat</th><th class="num">Getiri</th><th class="num">Tutma (bar)</th><th class="num">Kaynak</th></tr></thead><tbody><tr data-search="eczyt eczacibasi yatirim 1 saatlik"><td class="sym">ECZYT</td><td class="name" title="ECZACIBASI YATIRIM">ECZACIBASI YATIRIM</td><td>1 Saatlik</td><td class="num">30.12.2026 10:30</td><td class="num">139,90</td><td class="num">123,90</td><td class="num">141,50</td><td class="num pos">+1,14%</td><td class="num">2</td><td class="num" title="Kaynak rapor">20261230_1142</td></tr>
+<tr data-search="alark alarko holding 1 saatlik"><td class="sym">ALARK</td><td class="name" title="ALARKO HOLDING">ALARKO HOLDING</td><td>1 Saatlik</td><td class="num">30.12.2026 10:30</td><td class="num">106,70</td><td class="num">102,50</td><td class="num">107,30</td><td class="num pos">+0,56%</td><td class="num">2</td><td class="num" title="Kaynak rapor">20261230_1142</td></tr>
+<tr data-search="vertu verusaturk girisim günlük"><td class="sym">VERTU</td><td class="name" title="VERUSATURK GIRISIM">VERUSATURK GIRISIM</td><td>Günlük</td><td class="num">30.12.2026</td><td class="num">26,44</td><td class="num">23,30</td><td class="num">26,46</td><td class="num pos">+0,08%</td><td class="num">0</td><td class="num" title="Kaynak rapor">20261230_1251</td></tr>
+<tr data-search="info info yatirim günlük"><td class="sym">INFO</td><td class="name" title="INFO YATIRIM">INFO YATIRIM</td><td>Günlük</td><td class="num">30.12.2026</td><td class="num">0,88</td><td class="num">0,71</td><td class="num">0,88</td><td class="num neg">-0,00%</td><td class="num">0</td><td class="num" title="Kaynak rapor">20261230_1251</td></tr>
+<tr data-search="etilr etiler gida günlük"><td class="sym">ETILR</td><td class="name" title="ETILER GIDA">ETILER GIDA</td><td>Günlük</td><td class="num">30.12.2026</td><td class="num">6,00</td><td class="num">4,87</td><td class="num">6,01</td><td class="num pos">+0,17%</td><td class="num">0</td><td class="num" title="Kaynak rapor">20261230_1251</td></tr>
+<tr data-search="denge denge holding günlük"><td class="sym">DENGE</td><td class="name" title="DENGE HOLDING">DENGE HOLDING</td><td>Günlük</td><td class="num">30.12.2026</td><td class="num">1,25</td><td class="num">1,13</td><td class="num">1,27</td><td class="num pos">+1,60%</td><td class="num">0</td><td class="num" title="Kaynak rapor">20261230_1251</td></tr>
+<tr data-search="anele anel elektrik günlük"><td class="sym">ANELE</td><td class="name" title="ANEL ELEKTRIK">ANEL ELEKTRIK</td><td>Günlük</td><td class="num">30.12.2026</td><td class="num">11,01</td><td class="num">8,31</td><td class="num">11,15</td><td class="num pos">+1,27%</td><td class="num">0</td><td class="num" title="Kaynak rapor">20261230_1251</td></tr>
+<tr data-search="akenr akenerji günlük"><td class="sym">AKENR</td><td class="name" title="AKENERJI">AKENERJI</td><td>Günlük</td><td class="num">30.12.2026</td><td class="num">6,77</td><td class="num">5,91</td><td class="num">6,78</td><td class="num pos">+0,15%</td><td class="num">0</td><td class="num" title="Kaynak rapor">20261230_1251</td></tr>
+<tr data-search="pgsus pegasus günlük"><td class="sym">PGSUS</td><td class="name" title="PEGASUS">PEGASUS</td><td>Günlük</td><td class="num">29.12.2026</td><td class="num">168,20</td><td class="num">144,00</td><td class="num">168,70</td><td class="num pos">+0,30%</td><td class="num">1</td><td class="num" title="Kaynak rapor">20261229_2313</td></tr>
+<tr data-search="bryat borusan yat. paz. günlük"><td class="sym">BRYAT</td><td class="name" title="BORUSAN YAT. PAZ.">BORUSAN YAT. PAZ.</td><td>Günlük</td><td class="num">29.12.2026</td><td class="num">1.137,00</td><td class="num">1.087,00</td><td class="num">1.162,00</td><td class="num pos">+2,20%</td><td class="num">1</td><td class="num" title="Kaynak rapor">20261229_2313</td></tr></tbody></table></div></section>
+<section><div class="sec-head"><div><h2>Kapanan İşlemler</h2><p>Çıkış kurallarına göre kapanmış sinyaller · 0 işlem</p></div></div><div class="table-wrap"><table class="filterable"><thead><tr><th>Sembol</th><th>Şirket</th><th>Zaman Dilimi</th><th class="num">Sinyal Barı</th><th class="num">Giriş</th><th class="num">Stop-Loss</th><th>Çıkış Nedeni</th><th class="num">Çıkış Barı</th><th class="num">Çıkış Fiyatı</th><th class="num">Getiri</th><th class="num">Tutma (bar)</th><th class="num">Kaynak</th></tr></thead><tbody><tr class="empty-row"><td class="empty" colspan="12">Kapanan işlem bulunmuyor.</td></tr></tbody></table></div></section>
+
+<footer>
+  <span>Durum hesabı: sinyal kaydındaki zaman dilimi ve parametrelerle ZigZag + MOST kuralları güncel veri üzerinde yeniden çalıştırılır</span>
+  <span>Kapanan işlemlerde kazanma oranı ve profit factor kapanan getiriler üzerinden; açık pozisyonlarda getiri son kapanışa göredir</span>
+  <span>Temettü/bölünme düzeltmeli veri (yfinance, auto_adjust)</span>
+</footer>
+</div>
+<script>
+(function(){
+  var root = document.documentElement;
+  var btn = document.getElementById('themeToggle');
+  function sync(){
+    var light = root.getAttribute('data-theme') === 'light';
+    if(btn){
+      btn.setAttribute('aria-pressed', light ? 'true' : 'false');
+      btn.querySelector('.lbl').textContent = light ? 'Karanlık Tema' : 'Aydınlık Tema';
+    }
+  }
+  if(btn){
+    btn.addEventListener('click', function(){
+      var light = root.getAttribute('data-theme') === 'light';
+      if(light){ root.removeAttribute('data-theme'); }
+      else{ root.setAttribute('data-theme','light'); }
+      try{ localStorage.setItem('zzmost-theme', light ? 'dark' : 'light'); }catch(e){}
+      sync();
+    });
+  }
+  sync();
+
+  var q = document.getElementById('q');
+  if(q){
+    q.addEventListener('input', function(){
+      var term = q.value.trim().toLowerCase();
+      document.querySelectorAll('table.filterable tbody tr').forEach(function(tr){
+        if(tr.classList.contains('empty-row')){ return; }
+        var hay = (tr.getAttribute('data-search') || tr.textContent || '').toLowerCase();
+        tr.style.display = (!term || hay.indexOf(term) !== -1) ? '' : 'none';
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>

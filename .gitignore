@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Runtime data and local logs
+Veri/
+Loglar/
+
+# Not: Uretilen HTML raporlari (Sonuclar.html, index.html, Taramalar/)
+# repoya commit edilir.
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
