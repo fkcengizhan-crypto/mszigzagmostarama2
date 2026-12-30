@@ -41,6 +41,8 @@ from Strateji import (  # noqa: E402
     most_series,
     open_in_chrome,
     render_page,
+    sym_link,
+    tradingview_url,
 )
 
 OUTPUT_PATH = BASE_DIR / "Sonuclar.html"
@@ -329,6 +331,27 @@ def _fallback_outcome(record: SignalRecord, df: pd.DataFrame) -> Outcome:
     )
 
 
+def _drop_stale_approx_open(outcomes: list[Outcome]) -> list[Outcome]:
+    """Ayni sembol/zaman diliminde daha yeni kayit varken eski yaklasik acik kaydi dusurur.
+
+    Yarim bar doneminde kaydedilip sonradan taze taramada dogrulanamayan sinyaller
+    ayni hisseyi ikinci kez acik pozisyon gibi gostermesin diye.
+    """
+    latest_bar: dict[tuple[str, str], pd.Timestamp] = {}
+    for o in outcomes:
+        key = (o.record.timeframe, o.record.symbol)
+        prev = latest_bar.get(key)
+        if prev is None or o.record.bar > prev:
+            latest_bar[key] = o.record.bar
+    kept: list[Outcome] = []
+    for o in outcomes:
+        key = (o.record.timeframe, o.record.symbol)
+        if o.approximate and o.status == "open" and o.record.bar < latest_bar[key]:
+            continue
+        kept.append(o)
+    return kept
+
+
 def build_outcomes(records: list[SignalRecord]) -> list[Outcome]:
     symbols = sorted({r.symbol for r in records})
     names = {r.symbol: r.name for r in records}
@@ -385,7 +408,7 @@ def build_outcomes(records: list[SignalRecord]) -> list[Outcome]:
                 trade=trade,
             )
         )
-    return outcomes
+    return _drop_stale_approx_open(outcomes)
 
 
 # --- Istatistikler -----------------------------------------------------------
@@ -568,7 +591,12 @@ def _svg_returns(outcomes: list[Outcome]) -> str:
         parts.append(f'<rect x="{cx - bar_w / 2:.1f}" y="{top:.1f}" width="{bar_w:.1f}" height="{h:.1f}" rx="2" class="{cls}"/>')
         ty = top - 4 if v >= 0 else top + h + 10
         parts.append(f'<text x="{cx:.1f}" y="{ty:.1f}" text-anchor="middle" class="svg-text" font-size="9">{v:+.1f}%</text>')
-        parts.append(f'<text x="{cx:.1f}" y="{H - 10}" text-anchor="middle" class="svg-muted" font-size="9">{escape(o.record.symbol)}</text>')
+        tv_href = escape(tradingview_url(o.record.symbol))
+        parts.append(
+            f'<a href="{tv_href}" target="_blank" rel="noopener noreferrer">'
+            f'<text x="{cx:.1f}" y="{H - 10}" text-anchor="middle" class="svg-muted" font-size="9">{escape(o.record.symbol)}</text>'
+            "</a>"
+        )
     return (
         f'<svg viewBox="0 0 {W} {H}" style="max-height:280px">'
         + "".join(parts)
@@ -635,7 +663,7 @@ def _open_rows(outcomes: list[Outcome]) -> str:
         ret = o.return_pct
         rows.append(
             f'<tr data-search="{escape(f"{r.symbol} {r.name} {tf_label}".lower())}">'
-            f'<td class="sym">{escape(r.symbol)}</td>'
+            f'<td class="sym">{sym_link(r.symbol)}</td>'
             f'<td class="name" title="{escape(r.name)}">{escape(r.name)}</td>'
             f'<td>{tf_label}</td>'
             f'<td class="num">{_fmt_date(r.bar)}</td>'
@@ -658,7 +686,7 @@ def _closed_rows(outcomes: list[Outcome]) -> str:
         ret = o.return_pct
         rows.append(
             f'<tr data-search="{escape(f"{r.symbol} {r.name} {tf_label}".lower())}">'
-            f'<td class="sym">{escape(r.symbol)}</td>'
+            f'<td class="sym">{sym_link(r.symbol)}</td>'
             f'<td class="name" title="{escape(r.name)}">{escape(r.name)}</td>'
             f'<td>{tf_label}</td>'
             f'<td class="num" title="{_trade_tip(o)}">{_fmt_date(r.bar)}</td>'

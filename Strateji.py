@@ -28,6 +28,8 @@ from datetime import datetime
 from html import escape
 from pathlib import Path
 from typing import Callable, Literal
+from urllib.parse import quote
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
@@ -42,6 +44,8 @@ MOST_LENGTH = 3
 MOST_PERCENT = 2.0
 
 BIST100_CSV_URL = "https://borsaistanbul.com/datum/hisse_endeks_ds.csv"
+MARKET_TZ = ZoneInfo("Europe/Istanbul")
+DAILY_BAR_CLOSE_HOUR = 18
 TIMEFRAME = "1d"
 TIMEFRAME_LABELS = {"1d": "Günlük", "1h": "1 Saatlik"}
 SUPPORTED_TIMEFRAMES = tuple(TIMEFRAME_LABELS)
@@ -411,6 +415,29 @@ def _clean_ohlc(sub: pd.DataFrame) -> pd.DataFrame | None:
     return out if len(out) else None
 
 
+def _completed_bars_only(
+    df: pd.DataFrame,
+    interval: str,
+    now: datetime | None = None,
+) -> pd.DataFrame:
+    """Henuz kapanmamis son bari atar; sinyal yalnizca kapanmis bar kapanisiyla olusur."""
+    if len(df) <= 1:
+        return df
+    ref_now = now if now is not None else datetime.now(MARKET_TZ).replace(tzinfo=None)
+    if ref_now.tzinfo is not None:
+        ref_now = ref_now.astimezone(MARKET_TZ).replace(tzinfo=None)
+    last = pd.Timestamp(df.index[-1])
+    if last.tzinfo is not None:
+        last = last.tz_convert(MARKET_TZ).tz_localize(None)
+    if interval == "1h":
+        closes_at = last + pd.Timedelta(hours=1)
+    elif interval == "1d":
+        closes_at = last.normalize() + pd.Timedelta(hours=DAILY_BAR_CLOSE_HOUR)
+    else:
+        return df
+    return df.iloc[:-1] if ref_now < closes_at else df
+
+
 def fetch_history(
     constituents: list[Constituent],
     *,
@@ -462,6 +489,8 @@ def fetch_history(
         if sub is None:
             continue
         clean = _clean_ohlc(sub)
+        if clean is not None:
+            clean = _completed_bars_only(clean, interval)
         if clean is not None and len(clean) >= MIN_BARS:
             out[ticker] = clean
     return out
@@ -766,6 +795,10 @@ th{
 tbody tr:last-child td{border-bottom:none}
 tbody tr:hover{background:var(--row-hover)}
 td.sym{font-weight:700;letter-spacing:.01em}
+td.sym a{color:inherit;text-decoration:none;border-bottom:1px dashed var(--faint)}
+td.sym a:hover,td.sym a:focus-visible{color:var(--blue);border-color:var(--blue);outline:none}
+svg a text{transition:fill .15s ease}
+svg a:hover text,svg a:focus-visible text{fill:var(--blue)}
 td.name{color:var(--muted);max-width:260px;overflow:hidden;text-overflow:ellipsis}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 td.pos{color:var(--green);font-weight:650}
@@ -842,6 +875,20 @@ _JS_BODY = """
   }
 })();
 """
+
+
+TRADINGVIEW_CHART_URL = "https://tr.tradingview.com/chart/?symbol=BIST%3A"
+
+
+def tradingview_url(symbol: str) -> str:
+    return TRADINGVIEW_CHART_URL + quote(symbol.strip().upper(), safe="")
+
+
+def sym_link(symbol: str) -> str:
+    return (
+        f'<a class="sym-link" href="{escape(tradingview_url(symbol))}" '
+        f'target="_blank" rel="noopener noreferrer">{escape(symbol)}</a>'
+    )
 
 
 def render_page(title: str, body: str, extra_css: str = "", extra_js: str = "") -> str:
@@ -949,7 +996,7 @@ def build_html(
             search = escape(f"{t.symbol} {t.name}".lower())
             rows.append(
                 f'<tr data-search="{search}">'
-                f'<td class="sym">{escape(t.symbol)}</td>'
+                f'<td class="sym">{sym_link(t.symbol)}</td>'
                 f'<td class="name" title="{escape(t.name)}">{escape(t.name)}</td>'
                 f'<td class="num" title="{tip}">{_fmt_date(t.entry_date)}</td>'
                 f'<td class="num">{_fmt_price(t.entry_price)}</td>'
@@ -1045,7 +1092,7 @@ def _simple_signal_rows(symbols: list[str], trades: dict[str, Trade], empty_text
         search = escape(f"{sym} {t.name}".lower())
         rows.append(
             f'<tr data-search="{search}">'
-            f'<td class="sym">{escape(sym)}</td>'
+            f'<td class="sym">{sym_link(sym)}</td>'
             f'<td class="name" title="{escape(t.name)}">{escape(t.name)}</td>'
             f'<td class="num" title="{_trade_tip(t)}">{_fmt_date(t.entry_date)}</td>'
             f'<td class="num">{_fmt_price(t.entry_price)}</td>'
@@ -1070,7 +1117,7 @@ def _continuation_signal_rows(
         search = escape(f"{sym} {d.name}".lower())
         rows.append(
             f'<tr data-search="{search}">'
-            f'<td class="sym">{escape(sym)}</td>'
+            f'<td class="sym">{sym_link(sym)}</td>'
             f'<td class="name" title="{escape(d.name)}">{escape(d.name)}</td>'
             f'<td class="num" title="{_trade_tip(d)}">{_fmt_date(d.entry_date)}</td>'
             f'<td class="num">{_fmt_price(d.entry_price)}</td>'
