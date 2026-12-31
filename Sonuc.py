@@ -42,10 +42,10 @@ from Strateji import (  # noqa: E402
     evaluate_symbol,
     fetch_history,
     most_series,
+    investing_url,
     open_in_chrome,
     render_page,
     sym_link,
-    tradingview_url,
 )
 
 OUTPUT_PATH = BASE_DIR / "Sonuclar.html"
@@ -685,9 +685,9 @@ def _svg_returns(outcomes: list[Outcome]) -> str:
         parts.append(f'<rect x="{cx - bar_w / 2:.1f}" y="{top:.1f}" width="{bar_w:.1f}" height="{h:.1f}" rx="2" class="{cls}"/>')
         ty = top - 4 if v >= 0 else top + h + 10
         parts.append(f'<text x="{cx:.1f}" y="{ty:.1f}" text-anchor="middle" class="svg-text" font-size="9">{v:+.1f}%</text>')
-        tv_href = escape(tradingview_url(o.record.symbol))
+        inv_href = escape(investing_url(o.record.symbol))
         parts.append(
-            f'<a href="{tv_href}" target="_blank" rel="noopener noreferrer">'
+            f'<a href="{inv_href}" target="_blank" rel="noopener noreferrer">'
             f'<text x="{cx:.1f}" y="{H - 10}" text-anchor="middle" class="svg-muted" font-size="9">{escape(o.record.symbol)}</text>'
             "</a>"
         )

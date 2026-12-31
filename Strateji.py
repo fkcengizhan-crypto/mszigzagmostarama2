@@ -28,13 +28,14 @@ from datetime import datetime
 from html import escape
 from pathlib import Path
 from typing import Callable, Literal
-from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
 import requests
 import yfinance as yf
+
+import BistLinks
 
 # --- Ayarlar -----------------------------------------------------------------
 ZIGZAG_DEPTH = 7
@@ -881,16 +882,13 @@ _JS_BODY = """
 """
 
 
-TRADINGVIEW_CHART_URL = "https://tr.tradingview.com/chart/?symbol=BIST%3A"
-
-
-def tradingview_url(symbol: str) -> str:
-    return TRADINGVIEW_CHART_URL + quote(symbol.strip().upper(), safe="")
+def investing_url(symbol: str) -> str:
+    return BistLinks.investing_chart_url(symbol.strip().upper())
 
 
 def sym_link(symbol: str) -> str:
     return (
-        f'<a class="sym-link" href="{escape(tradingview_url(symbol))}" '
+        f'<a class="sym-link" href="{escape(investing_url(symbol))}" '
         f'target="_blank" rel="noopener noreferrer">{escape(symbol)}</a>'
     )
 
