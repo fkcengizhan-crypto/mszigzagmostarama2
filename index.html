@@ -170,6 +170,7 @@ header.top > div:first-child{flex:1 1 auto;min-width:0}
 h1{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
 .idx-inline{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;margin-left:auto;font-size:12.5px;font-weight:600;letter-spacing:0;color:var(--muted)}
 .idx-inline .badge{font-size:11px;padding:2px 8px}
+footer{justify-content:center;text-align:center}
 </style>
 </head>
 <body>
@@ -178,7 +179,7 @@ h1{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;
   <div>
     <h1>BIST Tüm Paylar — Sinyal Sonuç Raporu<span class="idx-inline">BIST100: <span class="badge reason-most" title="HH onaylı takip aktif · Stop 10.917,11 · MOST yukarı kesişimi bekleniyor · Son 11.607,91 (31.12.2026 11:30)">Saatlik Takip</span> / <span class="badge closed" title="Devam eden pozisyon yok · Son işlem 15.09.2026 MOST Aşağı Kesişim · -3,56%">Günlük Devam etmiyor</span></span></h1>
     <p class="sub">Taramalarda yeni al sinyali veren işlemlerin güncel durumu · giriş/çıkış sinyal barı kapanışı · long-only · günlük ve saatlik</p>
-    <div class="meta"><span class="chip">Kaynak rapor <b>22</b></span><span class="chip">Sinyal <b>27</b></span><span class="chip">Günlük <b>13</b> · Saatlik <b>14</b></span><span class="chip">İlk sinyal <b>29.12.2026</b></span><span class="chip">Son veri <b>31.12.2026 11:30</b></span><span class="chip">Rapor <b>31.12.2026 13:02</b></span></div>
+    <div class="meta"><span class="chip">Kaynak rapor <b>22</b></span><span class="chip">Sinyal <b>27</b></span><span class="chip">Günlük <b>13</b> · Saatlik <b>14</b></span><span class="chip">İlk sinyal <b>29.12.2026</b></span><span class="chip">Son veri <b>31.12.2026 11:30</b></span><span class="chip">Rapor <b>31.12.2026 13:04</b></span></div>
   </div>
   <button class="theme" id="themeToggle" type="button" aria-label="Tema değiştir">
     <span class="dot" aria-hidden="true"></span><span class="lbl">Aydınlık Tema</span>
@@ -217,9 +218,7 @@ h1{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;
 <section><div class="sec-head"><div><h2>Kapanan İşlemler</h2><p>Çıkış kurallarına göre kapanmış sinyaller · 0 işlem</p></div></div><div class="table-wrap"><table class="filterable"><thead><tr><th>Sembol</th><th>Şirket</th><th>Zaman Dilimi</th><th class="num">Sinyal Barı</th><th class="num">Giriş</th><th class="num">Stop-Loss</th><th>Çıkış Nedeni</th><th class="num">Çıkış Barı</th><th class="num">Çıkış Fiyatı</th><th class="num">Getiri</th><th class="num">Tutma (bar)</th><th class="num">Kaynak</th></tr></thead><tbody><tr class="empty-row"><td class="empty" colspan="12">Kapanan işlem bulunmuyor.</td></tr></tbody></table></div></section>
 
 <footer>
-  <span>Durum hesabı: sinyal kaydındaki zaman dilimi ve parametrelerle ZigZag + MOST kuralları güncel veri üzerinde yeniden çalıştırılır</span>
-  <span>Kapanan işlemlerde kazanma oranı ve profit factor kapanan getiriler üzerinden; açık pozisyonlarda getiri son kapanışa göredir</span>
-  <span>Temettü/bölünme düzeltmeli veri (yfinance, auto_adjust)</span>
+  <span>lazboz</span>
 </footer>
 </div>
 <script>

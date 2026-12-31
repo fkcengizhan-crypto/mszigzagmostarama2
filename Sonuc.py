@@ -85,6 +85,7 @@ header.top > div:first-child{flex:1 1 auto;min-width:0}
 h1{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
 .idx-inline{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;margin-left:auto;font-size:12.5px;font-weight:600;letter-spacing:0;color:var(--muted)}
 .idx-inline .badge{font-size:11px;padding:2px 8px}
+footer{justify-content:center;text-align:center}
 """
 
 # --- Rapor ayristirma --------------------------------------------------------
@@ -1084,9 +1085,7 @@ def build_html(
 {closed_section}
 {nodata_note}
 <footer>
-  <span>Durum hesabı: sinyal kaydındaki zaman dilimi ve parametrelerle ZigZag + MOST kuralları güncel veri üzerinde yeniden çalıştırılır</span>
-  <span>Kapanan işlemlerde kazanma oranı ve profit factor kapanan getiriler üzerinden; açık pozisyonlarda getiri son kapanışa göredir</span>
-  <span>Temettü/bölünme düzeltmeli veri (yfinance, auto_adjust)</span>
+  <span>lazboz</span>
 </footer>
 </div>"""
     return render_page("BIST Tüm Paylar — Sinyal Sonuç Raporu", body, extra_css=_EXTRA_CSS)
