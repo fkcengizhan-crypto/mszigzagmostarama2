@@ -914,7 +914,7 @@ def build_html(
         f'<div class="card {"green" if (st_all["open_avg"] or 0) >= 0 else "amber"}"><div class="k">Ort. Getiri (Açık)</div>'
         f'<div class="v">{_fmt_pct(st_all["open_avg"])}</div>'
         f'<div class="n">Medyan {_fmt_pct(st_all["open_median"])} · {st_all["open_rets"]} açık</div></div>'
-        f'<div class="card"><div class="k">Açık Kârda / Zararda</div>'
+        f'<div class="card"><div class="k">Kârda / Zararda (AÇIK)</div>'
         f'<div class="v">{st_all["open_pos"]} / {st_all["open_neg"]}</div>'
         f'<div class="n">En iyi {_fmt_pct(st_all["open_best"])} · En kötü {_fmt_pct(st_all["open_worst"])}</div></div>'
         "</div>"
