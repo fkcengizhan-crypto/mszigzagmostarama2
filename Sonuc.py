@@ -520,6 +520,7 @@ def _subset_stats(outcomes: list[Outcome]) -> dict:
         "best": max(closed_rets) if closed_rets else None,
         "worst": min(closed_rets) if closed_rets else None,
         "open_rets": len(open_rets),
+        "open_sum": sum(open_rets) if open_rets else None,
         "open_avg": (sum(open_rets) / len(open_rets)) if open_rets else None,
         "open_median": float(np.median(open_rets)) if open_rets else None,
         "open_best": max(open_rets) if open_rets else None,
@@ -907,6 +908,9 @@ def build_html(
         f'<div class="n">Medyan {_fmt_pct(st_all["median_closed"])}</div></div>'
         f'<div class="card"><div class="k">Profit Factor</div><div class="v">{_fmt_pf(st_all["pf"])}</div>'
         f'<div class="n">En iyi {_fmt_pct(st_all["best"])} · En kötü {_fmt_pct(st_all["worst"])}</div></div>'
+        f'<div class="card {"green" if (st_all["open_sum"] or 0) >= 0 else "amber"}"><div class="k">Toplam Getiri (Açık)</div>'
+        f'<div class="v">{_fmt_pct(st_all["open_sum"])}</div>'
+        f'<div class="n">Eşit ağırlık, basit toplam · {st_all["open_rets"]} açık</div></div>'
         f'<div class="card {"green" if (st_all["open_avg"] or 0) >= 0 else "amber"}"><div class="k">Ort. Getiri (Açık)</div>'
         f'<div class="v">{_fmt_pct(st_all["open_avg"])}</div>'
         f'<div class="n">Medyan {_fmt_pct(st_all["open_median"])} · {st_all["open_rets"]} açık</div></div>'
@@ -971,6 +975,10 @@ def build_html(
             f'{st_d["open_pos"]} / {st_d["open_neg"]}',
             f'{st_h["open_pos"]} / {st_h["open_neg"]}',
             f'{st_all["open_pos"]} / {st_all["open_neg"]}',
+        ),
+        _stat_row(
+            "Toplam getiri (açık)",
+            _fmt_pct(st_d["open_sum"]), _fmt_pct(st_h["open_sum"]), _fmt_pct(st_all["open_sum"]),
         ),
         _stat_row(
             "Ortalama getiri (açık)",
