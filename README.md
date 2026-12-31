@@ -85,8 +85,8 @@ python Sonuc.py --dizin "Taramalar"
 
 **Rapor içeriği:**
 - **BIST 100 (XU100) Strateji Durumu:** Sayfa başlığının yanında `BIST100: Saatlik … / Günlük …` biçiminde; endeksin günlük ve saatlik ZigZag + MOST profiline göre devam edip etmediği (`Devam ediyor` / `Yeni Sinyal` / `Takip` / `Devam etmiyor` / `Veri yok`). Üzerine gelince giriş/stop/son fiyat/getiri/tutma veya son kapanan işlem özeti görünür.
-- Özet kartlar: Toplam Sinyal, Açık Pozisyon, Kapanan İşlem, Kazanma Oranı, Ort. Getiri (Kapanan), Profit Factor, Toplam Getiri (Açık), Ort. Getiri (Açık), Kârda / Zararda (AÇIK).
-- SVG grafikler: Durum Dağılımı (donut), Kümülatif Getiri Eğrisi, İşlem Getirileri (bar), Çıkış Nedenleri.
+- Özet kartlar (genel toplam en üstte; ayrıca `Günlük (1d)` ve `Saatlik (1h)` bölümlerinde zaman dilimine özel tekrar): Toplam Sinyal, Açık Pozisyon, Kapanan İşlem, Kazanma Oranı, Ort. Getiri (Kapanan), Profit Factor, Toplam Getiri (Açık), Ort. Getiri (Açık), Kârda / Zararda (AÇIK).
+- SVG grafikler (genel + `Günlük (1d)` ve `Saatlik (1h)` bölümlerinde ayrı ayrı): Durum Dağılımı (donut), Kümülatif Getiri Eğrisi, İşlem Getirileri (bar), Çıkış Nedenleri.
 - Ayrıntılı istatistik tablosu: Günlük / Saatlik / Toplam kırılımı (kapanan, kazanan/kaybeden, kazanma oranı, ort./medyan/en iyi/en kötü getiri, profit factor, ort. tutma, MOST/Stop çıkış sayıları).
 - Açık Pozisyonlar ve Kapanan İşlemler tabloları (sembol, şirket, zaman dilimi, sinyal barı, giriş, stop, son/çıkış fiyatı, getiri, tutma, kaynak rapor).
 

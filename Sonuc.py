@@ -86,6 +86,7 @@ h1{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;
 .idx-inline{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;margin-left:auto;font-size:12.5px;font-weight:600;letter-spacing:0;color:var(--muted)}
 .idx-inline .badge{font-size:11px;padding:2px 8px}
 footer{justify-content:center;text-align:center}
+.cards{margin-bottom:8px}
 """
 
 # --- Rapor ayristirma --------------------------------------------------------
@@ -893,54 +894,75 @@ def build_html(
     meta.append(f'<span class="chip">Rapor <b>{generated_at.strftime("%d.%m.%Y %H:%M")}</b></span>')
     meta_html = "".join(meta)
 
-    cards = (
-        '<div class="cards">'
-        f'<div class="card"><div class="k">Toplam Sinyal</div><div class="v">{st_all["total"]}</div>'
-        '<div class="n">Tüm tarama raporları, tekilleştirilmiş</div></div>'
-        f'<div class="card blue"><div class="k">Açık Pozisyon</div><div class="v">{st_all["open"]}</div>'
-        '<div class="n">Hâlâ devam eden sinyaller</div></div>'
-        f'<div class="card"><div class="k">Kapanan İşlem</div><div class="v">{st_all["closed"]}</div>'
-        f'<div class="n">MOST {st_all["most_exits"]} · Stop {st_all["stop_exits"]}</div></div>'
-        f'<div class="card green"><div class="k">Kazanma Oranı</div>'
-        f'<div class="v">{f"{st_all["win_rate"]:.1f}%".replace(".", ",") if st_all["win_rate"] is not None else "—"}</div>'
-        f'<div class="n">{st_all["wins"]} kazanan / {st_all["losses"]} kaybeden</div></div>'
-        f'<div class="card {"green" if (st_all["avg_closed"] or 0) >= 0 else "amber"}"><div class="k">Ort. Getiri (Kapanan)</div>'
-        f'<div class="v">{_fmt_pct(st_all["avg_closed"])}</div>'
-        f'<div class="n">Medyan {_fmt_pct(st_all["median_closed"])}</div></div>'
-        f'<div class="card"><div class="k">Profit Factor</div><div class="v">{_fmt_pf(st_all["pf"])}</div>'
-        f'<div class="n">En iyi {_fmt_pct(st_all["best"])} · En kötü {_fmt_pct(st_all["worst"])}</div></div>'
-        f'<div class="card {"green" if (st_all["open_sum"] or 0) >= 0 else "amber"}"><div class="k">Toplam Getiri (Açık)</div>'
-        f'<div class="v">{_fmt_pct(st_all["open_sum"])}</div>'
-        f'<div class="n">Eşit ağırlık, basit toplam · {st_all["open_rets"]} açık</div></div>'
-        f'<div class="card {"green" if (st_all["open_avg"] or 0) >= 0 else "amber"}"><div class="k">Ort. Getiri (Açık)</div>'
-        f'<div class="v">{_fmt_pct(st_all["open_avg"])}</div>'
-        f'<div class="n">Medyan {_fmt_pct(st_all["open_median"])} · {st_all["open_rets"]} açık</div></div>'
-        f'<div class="card"><div class="k">Kârda / Zararda (AÇIK)</div>'
-        f'<div class="v">{st_all["open_pos"]} / {st_all["open_neg"]}</div>'
-        f'<div class="n">En iyi {_fmt_pct(st_all["open_best"])} · En kötü {_fmt_pct(st_all["open_worst"])}</div></div>'
-        "</div>"
-    )
+    def cards_html(st: dict) -> str:
+        win_rate = f"{st['win_rate']:.1f}%".replace(".", ",") if st["win_rate"] is not None else "—"
+        return (
+            '<div class="cards">'
+            f'<div class="card"><div class="k">Toplam Sinyal</div><div class="v">{st["total"]}</div>'
+            '<div class="n">Tüm tarama raporları, tekilleştirilmiş</div></div>'
+            f'<div class="card blue"><div class="k">Açık Pozisyon</div><div class="v">{st["open"]}</div>'
+            '<div class="n">Hâlâ devam eden sinyaller</div></div>'
+            f'<div class="card"><div class="k">Kapanan İşlem</div><div class="v">{st["closed"]}</div>'
+            f'<div class="n">MOST {st["most_exits"]} · Stop {st["stop_exits"]}</div></div>'
+            f'<div class="card green"><div class="k">Kazanma Oranı</div>'
+            f'<div class="v">{win_rate}</div>'
+            f'<div class="n">{st["wins"]} kazanan / {st["losses"]} kaybeden</div></div>'
+            f'<div class="card {"green" if (st["avg_closed"] or 0) >= 0 else "amber"}"><div class="k">Ort. Getiri (Kapanan)</div>'
+            f'<div class="v">{_fmt_pct(st["avg_closed"])}</div>'
+            f'<div class="n">Medyan {_fmt_pct(st["median_closed"])}</div></div>'
+            f'<div class="card"><div class="k">Profit Factor</div><div class="v">{_fmt_pf(st["pf"])}</div>'
+            f'<div class="n">En iyi {_fmt_pct(st["best"])} · En kötü {_fmt_pct(st["worst"])}</div></div>'
+            f'<div class="card {"green" if (st["open_sum"] or 0) >= 0 else "amber"}"><div class="k">Toplam Getiri (Açık)</div>'
+            f'<div class="v">{_fmt_pct(st["open_sum"])}</div>'
+            f'<div class="n">Eşit ağırlık, basit toplam · {st["open_rets"]} açık</div></div>'
+            f'<div class="card {"green" if (st["open_avg"] or 0) >= 0 else "amber"}"><div class="k">Ort. Getiri (Açık)</div>'
+            f'<div class="v">{_fmt_pct(st["open_avg"])}</div>'
+            f'<div class="n">Medyan {_fmt_pct(st["open_median"])} · {st["open_rets"]} açık</div></div>'
+            f'<div class="card"><div class="k">Kârda / Zararda (AÇIK)</div>'
+            f'<div class="v">{st["open_pos"]} / {st["open_neg"]}</div>'
+            f'<div class="n">En iyi {_fmt_pct(st["open_best"])} · En kötü {_fmt_pct(st["open_worst"])}</div></div>'
+            "</div>"
+        )
 
-    donut_parts = [
-        ("Açık", st_all["open"], "var(--blue)"),
-        ("Kazanan", st_all["wins"], "var(--green)"),
-        ("Kaybeden", st_all["losses"], "var(--red)"),
-        ("Başabaş", st_all["flats"], "var(--amber)"),
-    ]
-    if nodata_outcomes:
-        donut_parts.append(("Veri yok", len(nodata_outcomes), "var(--faint)"))
-    donut_html = _svg_donut(donut_parts)
+    def charts_html(subset: list[Outcome], st: dict) -> str:
+        donut_parts = [
+            ("Açık", st["open"], "var(--blue)"),
+            ("Kazanan", st["wins"], "var(--green)"),
+            ("Kaybeden", st["losses"], "var(--red)"),
+            ("Başabaş", st["flats"], "var(--amber)"),
+        ]
+        nd = sum(1 for o in subset if o.status == "nodata")
+        if nd:
+            donut_parts.append(("Veri yok", nd, "var(--faint)"))
+        donut_html = _svg_donut(donut_parts)
+        return (
+            '<div class="charts">'
+            f'<div class="chart"><h3>Durum Dağılımı</h3>{donut_html}</div>'
+            f'<div class="chart"><h3>Kümülatif Getiri Eğrisi</h3>{_svg_cumulative(subset)}</div>'
+            f'<div class="chart"><h3>İşlem Getirileri</h3>{_svg_returns(subset)}</div>'
+            f'<div class="chart"><h3>Çıkış Nedenleri</h3>{_svg_exit_reasons(subset)}</div>'
+            "</div>"
+        )
 
+    cards = cards_html(st_all)
     charts = (
         '<section>'
         '<div class="sec-head"><div><h2>Grafikler</h2>'
         '<p>Sinyal durumu, kümülatif getiri, işlem bazlı getiri ve çıkış nedenleri</p></div></div>'
-        '<div class="charts">'
-        f'<div class="chart"><h3>Durum Dağılımı</h3>{donut_html}</div>'
-        f'<div class="chart"><h3>Kümülatif Getiri Eğrisi</h3>{_svg_cumulative(outcomes)}</div>'
-        f'<div class="chart"><h3>İşlem Getirileri</h3>{_svg_returns(outcomes)}</div>'
-        f'<div class="chart"><h3>Çıkış Nedenleri</h3>{_svg_exit_reasons(outcomes)}</div>'
-        "</div></section>"
+        f'{charts_html(outcomes, st_all)}</section>'
+    )
+
+    daily_section = (
+        '<section>'
+        '<div class="sec-head"><div><h2>Günlük (1d)</h2>'
+        f'<p>Günlük zaman dilimi sinyalleri · {len(daily)} işlem</p></div></div>'
+        f'{cards_html(st_d)}{charts_html(daily, st_d)}</section>'
+    )
+    hourly_section = (
+        '<section>'
+        '<div class="sec-head"><div><h2>Saatlik (1h)</h2>'
+        f'<p>Saatlik zaman dilimi sinyalleri · {len(hourly)} işlem</p></div></div>'
+        f'{cards_html(st_h)}{charts_html(hourly, st_h)}</section>'
     )
 
     def pct_cell(v):
@@ -1071,7 +1093,6 @@ def build_html(
 <header class="top">
   <div>
     <h1>BIST Tüm Paylar — Sinyal Sonuç Raporu{index_inline}</h1>
-    <p class="sub">Taramalarda yeni al sinyali veren işlemlerin güncel durumu · giriş/çıkış sinyal barı kapanışı · long-only · günlük ve saatlik</p>
     <div class="meta">{meta_html}</div>
   </div>
   <button class="theme" id="themeToggle" type="button" aria-label="Tema değiştir">
@@ -1080,6 +1101,8 @@ def build_html(
 </header>
 {cards}
 {charts}
+{daily_section}
+{hourly_section}
 {stats_section}
 {open_section}
 {closed_section}
