@@ -502,6 +502,10 @@ def _subset_stats(outcomes: list[Outcome]) -> dict:
     loss_abs = abs(sum(o.return_pct for o in losses))
     closed_rets = [o.return_pct for o in closed]
     bars_closed = [o.bars for o in closed if o.bars is not None]
+    open_rets = [o.return_pct for o in open_ if o.return_pct is not None]
+    open_pos = sum(1 for v in open_rets if v > 0)
+    open_neg = sum(1 for v in open_rets if v < 0)
+    open_flat = sum(1 for v in open_rets if v == 0)
     return {
         "total": len(outcomes),
         "open": len(open_),
@@ -515,6 +519,14 @@ def _subset_stats(outcomes: list[Outcome]) -> dict:
         "median_closed": float(np.median(closed_rets)) if closed_rets else None,
         "best": max(closed_rets) if closed_rets else None,
         "worst": min(closed_rets) if closed_rets else None,
+        "open_rets": len(open_rets),
+        "open_avg": (sum(open_rets) / len(open_rets)) if open_rets else None,
+        "open_median": float(np.median(open_rets)) if open_rets else None,
+        "open_best": max(open_rets) if open_rets else None,
+        "open_worst": min(open_rets) if open_rets else None,
+        "open_pos": open_pos,
+        "open_neg": open_neg,
+        "open_flat": open_flat,
         "pf": (gains / loss_abs) if (closed and loss_abs > 0) else (None if not closed else float("inf")),
         "avg_bars": (sum(bars_closed) / len(bars_closed)) if bars_closed else None,
         "most_exits": sum(1 for o in closed if o.exit_reason == "MOST Aşağı Kesişim"),
@@ -895,6 +907,12 @@ def build_html(
         f'<div class="n">Medyan {_fmt_pct(st_all["median_closed"])}</div></div>'
         f'<div class="card"><div class="k">Profit Factor</div><div class="v">{_fmt_pf(st_all["pf"])}</div>'
         f'<div class="n">En iyi {_fmt_pct(st_all["best"])} · En kötü {_fmt_pct(st_all["worst"])}</div></div>'
+        f'<div class="card {"green" if (st_all["open_avg"] or 0) >= 0 else "amber"}"><div class="k">Ort. Getiri (Açık)</div>'
+        f'<div class="v">{_fmt_pct(st_all["open_avg"])}</div>'
+        f'<div class="n">Medyan {_fmt_pct(st_all["open_median"])} · {st_all["open_rets"]} açık</div></div>'
+        f'<div class="card"><div class="k">Açık Kârda / Zararda</div>'
+        f'<div class="v">{st_all["open_pos"]} / {st_all["open_neg"]}</div>'
+        f'<div class="n">En iyi {_fmt_pct(st_all["open_best"])} · En kötü {_fmt_pct(st_all["open_worst"])}</div></div>'
         "</div>"
     )
 
@@ -947,6 +965,26 @@ def build_html(
             f'{_fmt_pct(st_d["best"])} / {_fmt_pct(st_d["worst"])}',
             f'{_fmt_pct(st_h["best"])} / {_fmt_pct(st_h["worst"])}',
             f'{_fmt_pct(st_all["best"])} / {_fmt_pct(st_all["worst"])}',
+        ),
+        _stat_row(
+            "Açık kârda / zararda",
+            f'{st_d["open_pos"]} / {st_d["open_neg"]}',
+            f'{st_h["open_pos"]} / {st_h["open_neg"]}',
+            f'{st_all["open_pos"]} / {st_all["open_neg"]}',
+        ),
+        _stat_row(
+            "Ortalama getiri (açık)",
+            _fmt_pct(st_d["open_avg"]), _fmt_pct(st_h["open_avg"]), _fmt_pct(st_all["open_avg"]),
+        ),
+        _stat_row(
+            "Medyan getiri (açık)",
+            _fmt_pct(st_d["open_median"]), _fmt_pct(st_h["open_median"]), _fmt_pct(st_all["open_median"]),
+        ),
+        _stat_row(
+            "En iyi / En kötü (açık)",
+            f'{_fmt_pct(st_d["open_best"])} / {_fmt_pct(st_d["open_worst"])}',
+            f'{_fmt_pct(st_h["open_best"])} / {_fmt_pct(st_h["open_worst"])}',
+            f'{_fmt_pct(st_all["open_best"])} / {_fmt_pct(st_all["open_worst"])}',
         ),
         _stat_row(
             "Profit factor",
