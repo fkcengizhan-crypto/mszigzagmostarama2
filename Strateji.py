@@ -338,6 +338,8 @@ class SymbolScan:
     last_date: pd.Timestamp
     last_close: float
     trades: list[Trade] = field(default_factory=list)
+    state: str = "FLAT"            # son bardaki durum: FLAT | TRACKING | IN_POSITION
+    tracking_stop: float | None = None
 
 
 @dataclass
@@ -647,6 +649,8 @@ def evaluate_symbol(
         last_date=idx[-1],
         last_close=float(close[-1]),
         trades=trades,
+        state=state,
+        tracking_stop=float(setup.stop) if state == "TRACKING" and setup is not None else None,
     )
 
 

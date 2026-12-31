@@ -4,6 +4,8 @@ Taramalar/*.html raporlarindan yeni al sinyallerini toplar, her sinyalin
 kaydindaki zaman dilimi ve parametrelerle Strateji.evaluate_symbol'u taze
 veri uzerinde calistirir; acik/kapanan durum, cikis nedeni ve getirileri
 ozet kartlar, ayrintili istatistik tablosu ve SVG grafiklerle raporlar.
+Ayrica BIST 100 (XU100) endeksinin gunluk ve saatlik ZigZag + MOST
+profiline gore devam edip etmedigini sayfa basliginin yaninda gosterir.
 """
 from __future__ import annotations
 
@@ -48,6 +50,7 @@ from Strateji import (  # noqa: E402
 
 OUTPUT_PATH = BASE_DIR / "Sonuclar.html"
 REPORTS_REL_DIR = TARAMALAR_DIR.name
+BIST100_INDEX = Constituent(code="XU100", yahoo="XU100.IS", name="BIST 100")
 
 _EXTRA_CSS = """
 .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin:4px 0 8px}
@@ -78,6 +81,10 @@ _EXTRA_CSS = """
 .stat-table td, .stat-table th{white-space:nowrap}
 .src-link{color:var(--blue);text-decoration:none}
 .src-link:hover,.src-link:focus-visible{text-decoration:underline}
+header.top > div:first-child{flex:1 1 auto;min-width:0}
+h1{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+.idx-inline{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;margin-left:auto;font-size:12.5px;font-weight:600;letter-spacing:0;color:var(--muted)}
+.idx-inline .badge{font-size:11px;padding:2px 8px}
 """
 
 # --- Rapor ayristirma --------------------------------------------------------
@@ -415,6 +422,74 @@ def build_outcomes(records: list[SignalRecord]) -> list[Outcome]:
     return _drop_stale_approx_open(outcomes)
 
 
+# --- BIST 100 endeks durumu --------------------------------------------------
+@dataclass
+class IndexStatus:
+    timeframe: str
+    state: str                       # "open" | "new" | "tracking" | "flat" | "nodata"
+    trade: Trade | None = None
+    last_date: pd.Timestamp | None = None
+    last_close: float | None = None
+    tracking_stop: float | None = None
+    last_closed: Trade | None = None
+
+
+_INDEX_STATE_LABELS = {
+    "open": ("Devam ediyor", "badge cont"),
+    "new": ("Yeni Sinyal", "badge new"),
+    "tracking": ("Takip", "badge reason-most"),
+    "flat": ("Devam etmiyor", "badge closed"),
+    "nodata": ("Veri yok", "badge closed"),
+}
+
+
+def build_index_statuses() -> dict[str, IndexStatus]:
+    """BIST 100 (XU100) endeksinin günlük ve saatlik ZigZag + MOST durumu."""
+    out: dict[str, IndexStatus] = {}
+    print("[XU100] BIST 100 endeks durumu hesaplaniyor...")
+    for tf in SUPPORTED_TIMEFRAMES:
+        history = fetch_history([BIST100_INDEX], interval=tf, period=DATA_PERIOD)
+        df = history.get(BIST100_INDEX.yahoo)
+        if df is None or len(df) == 0:
+            out[tf] = IndexStatus(timeframe=tf, state="nodata")
+            continue
+        try:
+            scan = evaluate_symbol(
+                BIST100_INDEX.code, df, name=BIST100_INDEX.name, **TIMEFRAME_PARAMS[tf]
+            )
+        except Exception as exc:
+            print(f"UYARI: XU100 ({tf}) degerlendirilemedi: {exc}")
+            out[tf] = IndexStatus(timeframe=tf, state="nodata")
+            continue
+        last_trade = scan.trades[-1] if scan.trades else None
+        if last_trade is not None and last_trade.status == "open":
+            out[tf] = IndexStatus(
+                timeframe=tf,
+                state="new" if last_trade.is_new else "open",
+                trade=last_trade,
+                last_date=last_trade.last_date,
+                last_close=last_trade.last_close,
+            )
+        elif scan.state == "TRACKING":
+            out[tf] = IndexStatus(
+                timeframe=tf,
+                state="tracking",
+                last_date=scan.last_date,
+                last_close=scan.last_close,
+                tracking_stop=scan.tracking_stop,
+                last_closed=last_trade,
+            )
+        else:
+            out[tf] = IndexStatus(
+                timeframe=tf,
+                state="flat",
+                last_date=scan.last_date,
+                last_close=scan.last_close,
+                last_closed=last_trade,
+            )
+    return out
+
+
 # --- Istatistikler -----------------------------------------------------------
 def _subset_stats(outcomes: list[Outcome]) -> dict:
     vals = [o for o in outcomes if o.return_pct is not None]
@@ -724,10 +799,54 @@ def _stat_row(label: str, daily: str, hourly: str, total: str) -> str:
     )
 
 
+_INDEX_TF_SHORT = {"1d": "Günlük", "1h": "Saatlik"}
+
+
+def _index_status_tip(status: IndexStatus) -> str:
+    if status.state in ("open", "new") and status.trade is not None:
+        t = status.trade
+        return (
+            f"Giriş {_fmt_date(t.entry_date)} @ {_fmt_price(t.entry_price)} · "
+            f"Stop {_fmt_price(t.stop)} · Son {_fmt_price(status.last_close)} ({_fmt_date(status.last_date)}) · "
+            f"Getiri {_fmt_pct(t.return_pct)} · Tutma {t.bars if t.bars is not None else '—'} bar"
+        )
+    if status.state == "tracking":
+        return (
+            f"HH onaylı takip aktif · Stop {_fmt_price(status.tracking_stop)} · "
+            f"MOST yukarı kesişimi bekleniyor · Son {_fmt_price(status.last_close)} ({_fmt_date(status.last_date)})"
+        )
+    if status.state == "flat":
+        t = status.last_closed
+        if t is not None and t.status == "closed":
+            return (
+                f"Devam eden pozisyon yok · Son işlem {_fmt_date(t.exit_date)} "
+                f"{t.exit_reason or 'kapanış'} · {_fmt_pct(t.return_pct)}"
+            )
+        return "Devam eden pozisyon ya da takip kurulumu yok."
+    return "XU100 verisi alınamadı."
+
+
+def _index_status_inline(statuses: dict[str, IndexStatus]) -> str:
+    parts = []
+    for tf in ("1h", "1d"):
+        st = statuses.get(tf)
+        if st is None:
+            continue
+        label, badge_cls = _INDEX_STATE_LABELS.get(st.state, _INDEX_STATE_LABELS["nodata"])
+        parts.append(
+            f'<span class="{badge_cls}" title="{escape(_index_status_tip(st))}">'
+            f'{escape(_INDEX_TF_SHORT[tf])} {escape(label)}</span>'
+        )
+    if not parts:
+        return ""
+    return '<span class="idx-inline">BIST100: ' + " / ".join(parts) + "</span>"
+
+
 def build_html(
     outcomes: list[Outcome],
     *,
     report_count: int,
+    index_statuses: dict[str, IndexStatus] | None = None,
     generated_at: datetime | None = None,
 ) -> str:
     generated_at = generated_at or datetime.now()
@@ -897,10 +1016,14 @@ def build_html(
         f'<tbody>{closed_tbody}</tbody></table></div></section>'
     )
 
+    index_inline = (
+        _index_status_inline(index_statuses) if index_statuses else ""
+    )
+
     body = f"""<div class="wrap">
 <header class="top">
   <div>
-    <h1>BIST Tüm Paylar — Sinyal Sonuç Raporu</h1>
+    <h1>BIST Tüm Paylar — Sinyal Sonuç Raporu{index_inline}</h1>
     <p class="sub">Taramalarda yeni al sinyali veren işlemlerin güncel durumu · giriş/çıkış sinyal barı kapanışı · long-only · günlük ve saatlik</p>
     <div class="meta">{meta_html}</div>
   </div>
@@ -937,9 +1060,14 @@ def main(argv: list[str] | None = None) -> None:
     records, report_count = collect_signals(report_dir)
     print(f"Rapor sayisi: {report_count} | benzersiz sinyal: {len(records)}")
     if not records:
-        print("Sinyal bulunamadi.")
-        return
+        print("Sinyal bulunamadi; BIST 100 durum bolumu ile rapor uretiliyor.")
     outcomes = build_outcomes(records)
+    index_statuses = build_index_statuses()
+    for tf in SUPPORTED_TIMEFRAMES:
+        s = index_statuses.get(tf)
+        if s is not None:
+            label, _ = _INDEX_STATE_LABELS.get(s.state, _INDEX_STATE_LABELS["nodata"])
+            print(f"  [BIST 100 {TIMEFRAME_LABELS[tf]}] {label}")
     st = _subset_stats(outcomes)
     print(
         f"Durum: acik {st['open']} | kapanan {st['closed']} | kazanan {st['wins']} | kaybeden {st['losses']}"
@@ -961,7 +1089,7 @@ def main(argv: list[str] | None = None) -> None:
         else:
             print(f"  [VERI YOK] {r.symbol} {tf_label} giris {_fmt_date(r.bar)}")
 
-    html = build_html(outcomes, report_count=report_count)
+    html = build_html(outcomes, report_count=report_count, index_statuses=index_statuses)
     out_path = OUTPUT_PATH
     out_path.write_text(html, encoding="utf-8")
     print(f"HTML yazildi: {out_path.resolve()}")
