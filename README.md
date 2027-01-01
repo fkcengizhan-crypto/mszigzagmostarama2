@@ -32,10 +32,10 @@ BIST tüm paylar (XUTUM) üzerinde **ZigZag (HH onayı) + MOST** stratejisini lo
 
 | Profil | Depth | Deviation % | Backstep | MOST Uzunluk | MOST % |
 |---|---:|---:|---:|---:|---:|
-| **1d — Günlük** | 7 | 2.0 | 1 | 3 | 2.0 |
-| **1h — Saatlik** | 5 | 2.0 | 1 | 8 | 1.0 |
+| **1d — Günlük** | 10 | 5.0 | 2 | 13 | 3.0 |
+| **1h — Saatlik** | 3 | 1.0 | 1 | 13 | 3.0 |
 
-Saatlik profil, günlükte devam eden pozisyon filtresiyle birlikte kullanılmak üzere optimize edilmiştir.
+Günlük profil günlük grid #1, saatlik profil ise günlükte devam eden pozisyon filtresiyle birlikte kullanılmak üzere saatlik grid #1 sonucudur; raporda "Günlükte Devam Eden + Saatlikte Yeni Sinyal" bölümü bu kombinasyonu kullanır.
 
 ## Gereksinimler
 
@@ -63,7 +63,7 @@ python Strateji.py --acma-yok
 - Parametre override (yalnızca `1d` veya `1h` modunda):
 
 ```bash
-python Strateji.py --zaman-dilimi 1h --derinlik 5 --sapma 2.0 --backstep 1 --most-uzunluk 8 --most-yuzde 1.0
+python Strateji.py --zaman-dilimi 1h --derinlik 3 --sapma 1.0 --backstep 1 --most-uzunluk 13 --most-yuzde 3.0
 ```
 
 **İkisi modu rapor sırası:**

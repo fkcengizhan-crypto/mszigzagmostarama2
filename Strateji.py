@@ -38,11 +38,11 @@ import yfinance as yf
 import BistLinks
 
 # --- Ayarlar -----------------------------------------------------------------
-ZIGZAG_DEPTH = 7
-ZIGZAG_DEVIATION_PCT = 2.0
-ZIGZAG_BACKSTEP = 1
-MOST_LENGTH = 3
-MOST_PERCENT = 2.0
+ZIGZAG_DEPTH = 10
+ZIGZAG_DEVIATION_PCT = 5.0
+ZIGZAG_BACKSTEP = 2
+MOST_LENGTH = 13
+MOST_PERCENT = 3.0
 
 BIST100_CSV_URL = "https://borsaistanbul.com/datum/hisse_endeks_ds.csv"
 MARKET_TZ = ZoneInfo("Europe/Istanbul")
@@ -52,8 +52,9 @@ TIMEFRAME_LABELS = {"1d": "Günlük", "1h": "1 Saatlik"}
 SUPPORTED_TIMEFRAMES = tuple(TIMEFRAME_LABELS)
 SCAN_MODE = "ikisi"
 SCAN_MODES = ("1d", "1h", "ikisi")
-# Zaman dilimine gore dogrulanmis varsayilan parametreler:
-# 1d = 5y gunluk grid + gunluk devam baglami secimi, 1h = gunluk devam filtreli 1h grid + 2026 OOS secimi.
+# Zaman dilimine gore en iyi kombinasyonlar:
+# 1d = gunluk grid #1 (D10 / Dev%5 / BS2 / MOST L13 / %3)
+# 1h = gunluk devam filtreli saatlik grid #1 (D3 / Dev%1 / BS1 / MOST L13 / %3)
 TIMEFRAME_PARAMS = {
     "1d": {
         "depth": ZIGZAG_DEPTH,
@@ -63,11 +64,11 @@ TIMEFRAME_PARAMS = {
         "most_percent": MOST_PERCENT,
     },
     "1h": {
-        "depth": 5,
-        "deviation_pct": 2.0,
+        "depth": 3,
+        "deviation_pct": 1.0,
         "backstep": 1,
-        "most_length": 8,
-        "most_percent": 1.0,
+        "most_length": 13,
+        "most_percent": 3.0,
     },
 }
 PARAM_KEYS = ("depth", "deviation_pct", "backstep", "most_length", "most_percent")
